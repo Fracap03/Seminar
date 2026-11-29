@@ -15,7 +15,7 @@
 \colorlet{titlefgcolor}{ETHBlue}
 \colorlet{accentcolor}{ETHBlue}
 
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,decorations.pathreplacing}
 \tikzset{
   % overlay helpers: hide a TikZ element (keeping its space) outside the given slides
   invisible/.style={opacity=0,text opacity=0},
@@ -691,23 +691,6 @@
 	\end{block}}
 \end{frame}
 
-\begin{frame}{Two routes to identifiability}
-	\begin{center}
-		\renewcommand{\arraystretch}{1.2}
-		\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.375\textwidth}>{\raggedright\arraybackslash}p{0.375\textwidth}@{}}
-			\toprule
-			& \textbf{Nonparametric Identifiability} & \textbf{Causal Disentanglement} \\
-			\midrule
-			Mixing & General nonlinear, smooth and invertible & Polynomial mixing with rank conditions \\[1.5mm]
-			Interventions & Perfect: remove parental dependence & Soft allowed: parental dependence may remain \\[1.5mm]
-			Latent dimension & Known & Unknown; identifiable under Assumption 1 \\[1.5mm]
-			Identification conditions & Standard faithfulness + theorem-specific intervention conditions & Conditions excluding cancellations under interventions and linear mixing \\[1.5mm]
-			What is identified? & Individual factors up to invertible reparametrizations, and the graph up to relabeling & Graph and intervention targets up to relabeling; residual mixing of the factors is possible \\
-			\bottomrule
-		\end{tabular}
-	\end{center}
-\end{frame}
-
 %======================================================================
 \section{Nonparametric Causal Identifiability: setup}
 %======================================================================
@@ -1208,27 +1191,6 @@
 	The paper itself points to weaker notions of identifiability for soft interventions as future work.
 \end{frame}
 
-\begin{frame}{The two papers side by side}
-	\centering
-	\renewcommand{\arraystretch}{1.25}
-	{\scriptsize
-	\begin{tabular}{@{}p{0.2\textwidth}p{0.36\textwidth}p{0.36\textwidth}@{}}
-		\toprule
-		& \textbf{Nonparametric Identifiability} & \textbf{Causal Disentanglement} \\
-		\midrule
-		Latent mechanisms & nonparametric & nonparametric \\
-		Mixing $f$ & any smooth invertible map & \red{full-rank polynomial} (includes linear) \\
-		Interventions & hard only & \red{soft}, hard included \\
-		How many & $n=2$: one per node, plus observational\newline any $n$: a pair per node & at least one per node, plus observational \\
-		Number of latents & assumed known & \red{identified from the data} \\
-		Targets & unknown & unknown \\
-		What is identified & latents up to rescaling, graph & graph and targets; effect of unseen combinations of interventions \\
-		Algorithm & likelihood, search over graphs and targets & \red{discrepancy-based VAE}, gradient-based \\
-		Data & synthetic, 2--3 latents & Perturb-seq, 5{,}000 genes, about 100{,}000 cells \\
-		\bottomrule
-	\end{tabular}}
-\end{frame}
-
 %======================================================================
 \section{Causal Disentanglement from Soft Interventions: identifiability}
 %======================================================================
@@ -1250,14 +1212,6 @@
 \begin{frame}{What can we recover from soft interventions?}
 	\begin{columns}
 		\begin{column}{0.85\textwidth}
-			\begin{block}{Recovered}
-				\begin{itemize}
-					\item The causal graph between the latents.
-					\item Which latent each intervention targets.
-					\item The effect of unseen \emph{combinations} of interventions.
-				\end{itemize}
-			\end{block}
-			\onslide<2->
 			\begin{block}{Not recovered}
 				\vspace{-0.4mm}
 				\begin{columns}[onlytextwidth,c]
@@ -1283,13 +1237,8 @@
 				\end{columns}
 				\vspace{1.4mm}
 			\end{block}
-		\end{column}
-	\end{columns}
-\end{frame}
-
-\begin{frame}{Consequence for identifiability}
-	\begin{columns}
-		\begin{column}{0.85\textwidth}
+			\bigskip
+			\onslide<2->
 			\begin{block}{Consequence for identifiability}
 				Compared to the first paper, soft interventions need \textbf{additional assumptions} for the model to be identifiable (next slides).
 			\end{block}
@@ -1488,7 +1437,58 @@
 	\end{itemize}
 \end{frame}
 
-\begin{frame}{Predicting unseen combinations}
+%======================================================================
+\section{Causal Disentanglement from Soft Interventions: experiments and conclusion}
+%======================================================================
+
+\begin{frame}{Data: a Perturb-seq screen}
+	\framesubtitle{Norman et al., 2019}
+	\vspace*{0pt plus 1filll}
+	\begin{center}
+	\begin{tikzpicture}[x=1mm,y=1mm,
+			ds/.style={draw,thick,rounded corners=2mm,minimum width=42mm,minimum height=21mm,align=center,font=\small},
+			tag/.style={rounded corners=1.5mm,minimum width=42mm,minimum height=6mm,align=center,font=\footnotesize\bfseries}]
+		\node[ds,fill=black!7] (d0) at (0,0) {\textbf{Unperturbed}\\8{,}907 cells\\\phantom{x}\\[1mm]{\footnotesize observational $\D$}};
+		\node[ds,draw=ETHRed,fill=ETHRed!6] (d1) at (48,0) {\textbf{Single-gene CRISPRa}\\105 genes\\50--2{,}000 cells each\\[1mm]{\footnotesize $\D^{I_1},\dots,\D^{I_{105}}$}};
+		\node[ds,draw=ETHRed,fill=ETHRed!6] (d2) at (96,0) {\textbf{Double-gene CRISPRa}\\112 gene pairs\\\phantom{x}\\[1mm]{\footnotesize $\D^{I_{106}},\dots,\D^{I_{217}}$}};
+		\draw[decorate,decoration={brace,amplitude=2mm},thick,ETHRed] ([yshift=2mm]d1.north west) -- ([yshift=2mm]d2.north east)
+			node[midway,above=3mm,font=\footnotesize,text=ETHRed] {99{,}590 perturbed cells};
+		\begin{scope}[visible on=<2->]
+			\node[tag,fill=ETHBlue!15,text=ETHBlue,below=3mm of d0] (t0) {train};
+			\node[tag,fill=ETHBlue!15,text=ETHBlue,below=3mm of d1] (t1) {train};
+			\node[font=\scriptsize,align=center,below=1mm of t1] {96 cells per gene held out for testing\\(the 14 genes with more than 800 cells)};
+			\node[tag,fill=ETHRed!15,text=ETHRed,below=3mm of d2] (t2) {test only: never seen};
+		\end{scope}
+	\end{tikzpicture}
+	\end{center}
+	\vspace{0pt plus 1filll}
+	\begin{itemize}
+		\item Each cell: expression of 5{,}000 highly variable genes, so $X \in \mathbb{R}^{5000}$.
+		\item Latent dimension $p = 105$, one per targeted gene. CRISPRa is modelled as a \textbf{shift} intervention.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Single-gene interventions}
+	\framesubtitle{Generated cells against 96 held-out real cells}
+	\vspace*{0pt plus 1filll}
+	{\centering \includegraphics[width=0.92\textwidth]{figures/zh_fig5}\par}
+	\medskip
+	Each dot is a cell, embedded in 2D with \textbf{UMAP}: nearby cells have similar expression. Generated cells land on the same regions as real ones, including perturbation-specific subpopulations (e.g.\ KLF1).
+	\vspace{0pt plus 1filll}
+	\onslide<2->
+	\begin{center}
+	\begin{tikzpicture}[x=1mm,y=1mm,tile/.style={draw=ETHBlue,thick,fill=ETHBlue!8,rounded corners=2mm,minimum width=52mm,minimum height=13mm,align=center}]
+		\node[tile] at (0,0) {{\Large $R^2 = 0.99$}\\[0.5mm]{\footnotesize all 5{,}000 genes}};
+		\node[tile] at (60,0) {{\Large $R^2 = 0.95$}\\[0.5mm]{\footnotesize top 20 differentially expressed genes}};
+	\end{tikzpicture}
+
+	{\footnotesize average over all 105 single-gene interventions}
+	\end{center}
+	\vspace{0pt plus 1filll}
+	\src{Figure: Zhang et al., 2023, Fig.\ 5.}
+\end{frame}
+
+\begin{frame}{Predicting unseen double interventions}
 	\begin{center}
 	\begin{tikzpicture}[node distance=5mm and 4mm,lat/.append style={minimum size=6mm}]
 		% learned from I_A
@@ -1498,128 +1498,112 @@
 			\node[intv] at (a1) {$U_1$};
 			\node[lbl,above=2mm of a2] {\textbf{learned from} $I_A$};
 		\end{scope}
-		\begin{scope}[yshift=-14mm]
+		\begin{scope}[yshift=-12mm]
 			\node[lat] (b1) at (0,0) {$U_1$}; \node[lat] (b2) at (12mm,0) {$U_2$}; \node[lat] (b3) at (24mm,0) {$U_3$};
 			\draw[arr] (b1) -- (b2); \draw[arr] (b2) -- (b3);
 			\node[intv] at (b3) {$U_3$};
 			\node[lbl,below=2mm of b2] {\textbf{learned from} $I_B$};
 		\end{scope}
-		\begin{scope}[xshift=62mm,yshift=-7mm,visible on=<2->]
+		\begin{scope}[xshift=62mm,yshift=-6mm,visible on=<2->]
 			\node[lat] (c1) at (0,0) {$U_1$}; \node[lat] (c2) at (12mm,0) {$U_2$}; \node[lat] (c3) at (24mm,0) {$U_3$};
 			\draw[arr] (c1) -- (c2); \draw[arr] (c2) -- (c3);
 			\node[intv] at (c1) {$U_1$}; \node[intv] at (c3) {$U_3$};
 			\node[lbl,above=2mm of c2] {\textbf{combined} $I_A + I_B$};
-			\node[draw,fill=ETHGray!15,font=\footnotesize] (cx) at (12mm,-12mm) {$X = \hat f(\hat U)$};
+			\node[draw,fill=ETHGray!15,font=\footnotesize] (cx) at (12mm,-10mm) {$X = \hat f(\hat U)$};
 			\draw[arr] ($(c2)+(0,-4mm)$) -- (cx);
 			\node[lbl,right=1mm of cx,text=ETHRed] {never measured};
 		\end{scope}
-		\draw[arr,visible on=<2->,ETHGray,line width=1pt] (30mm,-7mm) -- (56mm,-7mm);
+		\draw[arr,visible on=<2->,ETHGray,line width=1pt] (30mm,-6mm) -- (56mm,-6mm);
 	\end{tikzpicture}
 	\end{center}
+	\vspace{-3mm}
 	\begin{itemize}
-		\item<1-> Each single intervention teaches the model \textbf{one} changed mechanism.
-		\item<2-> Plug several changed mechanisms in at once, and decode: data for a combination never seen.
-		\item<3-> This is what the experiments test, on double-gene perturbations.
+		\item<1-> Each single-gene intervention teaches the model \textbf{one} changed mechanism.
+		\item<2-> Plug two changed mechanisms in at once and decode: cells for a gene pair never measured.
+		\item<3-> Tested on the 112 gene pairs, none seen in training:
+	\end{itemize}
+	\onslide<3->
+	\vspace{-1mm}
+	\begin{center}
+	\begin{tikzpicture}[x=1mm,y=1mm,tile/.style={draw=ETHRed,thick,fill=ETHRed!6,rounded corners=2mm,minimum width=52mm,minimum height=10.5mm,align=center}]
+		\node[tile] at (0,0) {{\large $R^2 = 0.98$}\\[0.5mm]{\footnotesize all 5{,}000 genes}};
+		\node[tile] at (60,0) {{\large $R^2 = 0.88$}\\[0.5mm]{\footnotesize top 20 differentially expressed genes}};
+	\end{tikzpicture}
+	\end{center}
+	\vspace{-2mm}
+	\begin{itemize}
+		\item<4-> Some pairs land on a \textbf{different subpopulation}: the two genes may act \textbf{non-additively}.
 	\end{itemize}
 \end{frame}
 
-%======================================================================
-\section{Causal Disentanglement from Soft Interventions: experiments and conclusion}
-%======================================================================
 
-\begin{frame}{Data: a large Perturb-seq screen}
-	\framesubtitle{Norman et al., 2019}
-	\begin{columns}[onlytextwidth,t]
-		\begin{column}{0.47\textwidth}
-			\begin{block}{Dataset}
-				\begin{itemize}
-					\item 8{,}907 unperturbed cells.
-					\item 99{,}590 perturbed cells.
-					\item CRISPR activation of one or two out of 105 genes: $K = 217$ interventions.
-					\item Each cell: expression of 5{,}000 highly variable genes.
-				\end{itemize}
-			\end{block}
+\begin{frame}{The learned graph between gene programs}
+	\begin{columns}[onlytextwidth,c]
+		\begin{column}{0.54\textwidth}
+			\centering
+			\begin{tikzpicture}[x=0.82mm,y=1mm,
+					gn/.style={draw=black!60,thick,fill=white,rounded corners=1.5mm,font=\footnotesize,inner xsep=2pt,inner ysep=2pt,minimum height=5.5mm,align=center},
+					ge/.style={-{Stealth[length=2mm]},thick,draw=black!45,rounded corners=2mm},
+					hl/.style={-{Stealth[length=2.2mm]},line width=1.4pt,draw=ETHRed}]
+				% layers: sources, DUSP9, middle programs, sinks
+				\node[gn] (osr) at (0,40) {OSR2};
+				\node[gn] (tbx) at (40,40) {TBX2};
+				\node[gn] (dus) at (40,28) {DUSP9};
+				\node[gn] (col) at (12,16) {COL2A1};
+				\node[gn,alt=<3->{draw=ETHRed,text=ETHRed}{}] (map) at (66,16) {MAPK1\\/ ETS2};
+				\node[gn] (set) at (12,0) {SET};
+				\node[gn] (klf) at (44,0) {KLF1};
+				% TBX2
+				\draw[ge] (tbx) -- (dus);
+				\draw[ge] (tbx) -- (col);
+				\draw[ge] (tbx) -- (map);
+				\draw[ge] (tbx.north) -- (40,46) -- (-9,46) -- (-9,-7) -- (12,-7) -- (set.south);
+				\draw[ge] (tbx.east) -- (82,40) -- (82,0) -- (klf.east);
+				% OSR2
+				\draw[ge] (osr.south) -- (0,0) -- (set.west);
+				\draw[ge] (osr) -- (col);
+				\draw[ge] (osr) -- (klf);
+				% DUSP9
+				\draw[ge] (dus) -- (col);
+				\draw[ge] (dus) -- (klf);
+				\draw[ge] (dus) -- (set);
+				\draw[alt=<2->{hl}{ge}] (dus) -- (map);
+				% COL2A1 and MAPK1/ETS2
+				\draw[ge] (col) -- (set);
+				\draw[ge] (col) -- (klf);
+				\draw[ge] (map) -- (klf);
+			\end{tikzpicture}
 		\end{column}
-		\begin{column}{0.47\textwidth}
-			\begin{block}{Protocol}
-				\begin{itemize}
-					\item Latent dimension $p = 105$.
-					\item Train on unperturbed cells and the 105 single-gene interventions.
-					\item Hold out 96 cells for each single-gene intervention with more than 800 cells.
-					\item All 112 double-gene interventions are held out \emph{entirely}.
-				\end{itemize}
-			\end{block}
+		\begin{column}{0.43\textwidth}
+			\begin{itemize}
+				\item<1-> $p$ is reduced from 105 until every latent is targeted by some intervention: $p = 7$ \textbf{gene programs}.
+				\item<1-> Each node is a program, shown with example genes. Over several runs, the sparsest DAG is kept.
+				\item<2-> \red{DUSP9 $\to$ MAPK1} and \red{DUSP9 $\to$ ETS2} agree with Norman et al.\ (2019).
+				\item<3-> MAPK1 and ETS2 share a node: their cells form heavily overlapping clusters.
+			\end{itemize}
 		\end{column}
 	\end{columns}
-	\bigskip
-	CRISPR activation is modelled as a shift intervention.
 \end{frame}
 
-\begin{frame}{Single-gene interventions}
+\begin{frame}{The two papers side by side}
 	\centering
-	\includegraphics[width=0.86\textwidth]{figures/zh_fig5}
-	\begin{columns}[onlytextwidth]
-		\begin{column}{0.56\textwidth}
-			\begin{itemize}
-				\item Generated cells fall in the same regions as held-out real cells (UMAP).
-				\item The model finds the subpopulation specific to each perturbation, e.g.\ KLF1.
-				\item $R^2$ is $0.99$ on average over all genes, and $0.95$ on the 20 most differentially expressed genes.
-			\end{itemize}
-		\end{column}
-		\begin{column}{0.4\textwidth}
-			\centering
-			\includegraphics[width=\textwidth]{figures/zh_fig6}
-		\end{column}
-	\end{columns}
-	\src{Figures: Zhang et al., 2023, Fig.\ 5 and 6.}
-\end{frame}
-
-\begin{frame}{Unseen double interventions and the learned graph}
-	\begin{columns}[onlytextwidth]
-		\begin{column}{0.4\textwidth}
-			\textbf{Double-gene interventions, never seen in training}
-			\begin{itemize}
-				\item $R^2 = 0.98$ over all genes, $0.88$ on the most differentially expressed ones.
-				\item Some pairs are predicted poorly. A possible reason: the two genes act non-additively.
-			\end{itemize}
-			\medskip
-			\textbf{Structure learning}
-			\begin{itemize}
-				\item $p$ is reduced until every latent is targeted: $p = 7$ gene programs.
-				\item The learned edges DUSP9 $\to$ MAPK1 and DUSP9 $\to$ ETS2 agree with Norman et al.
-			\end{itemize}
-		\end{column}
-		\begin{column}{0.58\textwidth}
-			\centering
-			\includegraphics[width=\textwidth]{figures/zh_fig7}
-		\end{column}
-	\end{columns}
-	\src{Figure: Zhang et al., 2023, Fig.\ 7.}
-\end{frame}
-
-\begin{frame}{Conclusion}
-	\begin{columns}[onlytextwidth,t]
-		\begin{column}{0.47\textwidth}
-			\begin{block}{Takeaways}
-				\begin{itemize}
-					\item Observational data never identifies a latent causal model; interventions can.
-					\item With no parametric assumption, hard interventions identify latents and graph.
-					\item With polynomial mixing, soft interventions identify the graph and targets, and allow predicting unseen combinations.
-					\item The discrepancy VAE turns this into a method that works on real perturbation data.
-				\end{itemize}
-			\end{block}
-		\end{column}
-		\begin{column}{0.47\textwidth}
-			\begin{block}{Limitations of Causal Disentanglement}
-				\begin{itemize}
-					\item An intervention on \emph{every} latent is needed. This is already partial knowledge of the latents, and it is not always feasible.
-					\item Single-node interventions: drugs often hit several targets.
-					\item Guarantees hold for infinite data; no sample complexity.
-					\item Learning the DAG by gradient descent is sensitive to initialization.
-				\end{itemize}
-			\end{block}
-		\end{column}
-	\end{columns}
+	\renewcommand{\arraystretch}{1.25}
+	{\scriptsize
+	\begin{tabular}{@{}p{0.2\textwidth}p{0.36\textwidth}p{0.36\textwidth}@{}}
+		\toprule
+		& \textbf{Nonparametric Identifiability} & \textbf{Causal Disentanglement} \\
+		\midrule
+		Latent mechanisms & nonparametric & nonparametric \\
+		Mixing $f$ & any smooth invertible map & full-rank polynomial (includes linear) \\
+		Interventions & hard only & soft, hard included \\
+		How many & $n=2$: one per node, plus observational\newline any $n$: a pair per node & at least one per node, plus observational \\
+		Number of latents & assumed known & identified from the data \\
+		Targets & unknown & unknown \\
+		What is identified & latents up to rescaling, graph & graph and targets; effect of unseen combinations of interventions \\
+		Algorithm & likelihood, search over graphs and targets & discrepancy-based VAE, gradient-based \\
+		Data & synthetic, 2--3 latents & Perturb-seq, 5{,}000 genes, about 100{,}000 cells \\
+		\bottomrule
+	\end{tabular}}
 \end{frame}
 
 \begin{closingframe}
