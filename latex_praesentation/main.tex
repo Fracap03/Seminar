@@ -60,6 +60,10 @@
 }
 
 % ---- Candidate models of the experiment (colours of Fig. 3 in von Kuegelgen et al.) ----
+% colours of the discrepancy-VAE diagram (Fig. 4 in Zhang et al.)
+% one colour per loss term, shared by the VAE diagram and the loss slide
+\colorlet{lreg}{ETHPetrol}\colorlet{lrec}{ETHPurple}\colorlet{ldis}{ETHBronze}\colorlet{lspa}{ETHGreen}
+\definecolor{vaeblue}{RGB}{160,185,225}\definecolor{vaeorange}{RGB}{240,165,125}\definecolor{vaeyellow}{RGB}{240,225,40}\definecolor{vaedec}{RGB}{214,224,240}
 \definecolor{vkblue}{RGB}{100,149,237}\definecolor{vkorange}{RGB}{240,160,50}\definecolor{vkred}{RGB}{220,60,70}\definecolor{vkpurple}{RGB}{150,80,150}
 \colorlet{candcol}{vkblue}
 \tikzset{
@@ -137,7 +141,7 @@
 \titleframe
 
 %======================================================================
-\section{Introduction \hfill {\normalsize Joan}}
+\section{Introduction}
 %======================================================================
 
 \begin{frame}{Why discovering causal structures is important?}
@@ -357,7 +361,7 @@
 			\item a permutation of the latents (e.g.\ $U_1 \leftrightarrow U_2$);
 			\item an affine transform of the latent variables (e.g.\ $U_i \to 2U_i$).
 		\end{itemize}
-		\item<2-> So the best possible result is identifiability \textbf{up to an equivalence class}.
+		\item<2-> So the best possible result is identifiability \textbf{up to an equivalence class}, written $\crl$.
 	\end{itemize}
 	\medskip
 	\begin{center}
@@ -380,7 +384,7 @@
 		\node[lat] (b1) at (104mm,0) {$\tilde U_1$};
 		\draw[arr] (b2) -- (b1);
 		\node[draw,dashed,rounded corners,fit=(b1)(b2),inner sep=1.5mm] (B) {};
-		\node[lbl,below=1.5mm of B] {$\tilde U_1 = 2\,U_2,\quad \tilde U_2 = U_1$};
+		\node[lbl,below=1.5mm of B] {$\tilde U_1 = 2\,U_2,\quad \tilde U_2 = U_1 \quad\Rightarrow\quad \tilde U \crl U$};
 		\draw[arr] (B) -- node[lbl,above] {$\tilde f$} (x);
 		\end{scope}
 		\draw[arr,visible on=<3->] (A) -- node[lbl,above] {$f$} (x);
@@ -423,34 +427,29 @@
 \end{frame}
 
 \begin{frame}{The question of this talk}
+	\textbf{Nonparametric Causal Identifiability}\\
+	von K\"ugelgen et al., \emph{Nonparametric Identifiability of Causal Representations from Unknown Interventions}, 2023
+	\begin{itemize}
+		\item No assumption on the mixing function.
+		\item Needs \emph{hard} interventions.
+	\end{itemize}
+	\medskip
+	\onslide<2->
+	\textbf{Causal Disentanglement from Soft Interventions}\\
+	Zhang et al., \emph{Identifiability Guarantees for Causal Disentanglement from Soft Interventions}, 2023
+	\begin{itemize}
+		\item Polynomial mixing function.
+		\item Extends the theory to \emph{soft} interventions, and proposes a method to learn the model.
+	\end{itemize}
+	\vfill
+	\onslide<3->
 	\begin{block}{Question}
 		Real perturbations are soft. Can they still reveal the latent causal model?
 	\end{block}
-	\medskip
-	\begin{columns}[onlytextwidth,t]
-		\begin{column}{0.47\textwidth}
-			\onslide<2->
-			\textbf{Nonparametric Causal Identifiability}\\
-			von K\"ugelgen et al., \emph{Nonparametric Identifiability of Causal Representations from Unknown Interventions}, 2023
-			\begin{itemize}
-				\item No assumption on the mixing function.
-				\item Needs \emph{hard} interventions.
-			\end{itemize}
-		\end{column}
-		\begin{column}{0.47\textwidth}
-			\onslide<3->
-			\textbf{Causal Disentanglement from Soft Interventions}\\
-			Zhang et al., \emph{Identifiability Guarantees for Causal Disentanglement from Soft Interventions}, 2023
-			\begin{itemize}
-				\item Polynomial mixing function.
-				\item Extends the theory to \emph{soft} interventions, and proposes a method to learn the model.
-			\end{itemize}
-		\end{column}
-	\end{columns}
 \end{frame}
 
 %======================================================================
-\section{Setup shared by both papers \hfill {\normalsize Francesco}}
+\section{Setup shared by both papers}
 %======================================================================
 
 \begin{frame}{Multi-environment data: the environments}
@@ -710,7 +709,7 @@
 \end{frame}
 
 %======================================================================
-\section{Nonparametric Causal Identifiability: setup \hfill {\normalsize Francesco}}
+\section{Nonparametric Causal Identifiability: setup}
 %======================================================================
 
 \begin{frame}{Setup: from hidden variables to a learned representation}
@@ -815,7 +814,7 @@
 \end{frame}
 
 %======================================================================
-\section{Nonparametric Causal Identifiability: results and ideas \hfill {\normalsize Francesco}}
+\section{Nonparametric Causal Identifiability: results and ideas}
 %======================================================================
 
 \begin{frame}{Theorem 3.2: bivariate identifiability}
@@ -1190,7 +1189,7 @@
 \end{frame}
 
 %======================================================================
-\section{Limitations, and motivation for Causal Disentanglement \hfill {\normalsize Francesco}}
+\section{Limitations, and motivation for Causal Disentanglement}
 %======================================================================
 
 \begin{frame}{Limitations of the nonparametric result}
@@ -1231,7 +1230,7 @@
 \end{frame}
 
 %======================================================================
-\section{Causal Disentanglement from Soft Interventions: identifiability \hfill {\normalsize Joan}}
+\section{Causal Disentanglement from Soft Interventions: identifiability}
 %======================================================================
 
 % TODO (Joan): adapt this slide to the main-paper section
@@ -1306,12 +1305,11 @@
 	\onslide<2->
 	\textbf{Why do we need it?}
 	\begin{itemize}
-		\item It allows to learn the number of latents $p$\textsuperscript{*} and the latents up to an affine map, $\hat U = U\Lambda + b$, from observational data alone.
+		\item It allows us to learn the latents up to an affine map, $\hat U = U\Lambda + b$, from observational data alone.
 		\item Any affine map can be absorbed by $f$.
+		\item It allows us to learn the number of latents $p$: the smallest number that can generate the data.
 		\item All later steps in the proof work with linear combinations of the latents: the problem becomes a \textbf{linear} unmixing, and interventions have to find $\Lambda$.
 	\end{itemize}
-	\par\vfill
-	{\footnotesize \textsuperscript{*}$p$ is the smallest number of latents that can generate the data.}
 \end{frame}
 
 \begin{frame}{Second Assumption}
@@ -1319,8 +1317,10 @@
 	\begin{columns}[onlytextwidth,c]
 		\begin{column}{0.64\textwidth}
 			\begin{itemize}
-				\item Mixing can hide a causal effect. Truth: $U_1 \to U_2$, with $I_1$ and $I_2$ shifting $U_1$ and $U_2$.
-				\item $\hat U = (U_2,\ U_2 - U_1)$ generates the same $X$, but the shift of $U_1$ cancels in $U_2 - U_1$: the graph is \textbf{reversed}.
+				\item Truth: $U_1 \to U_2$ with $U_2 = U_1 + \varepsilon_2$. $I_i$ changes $U_i$.
+				\item $I_1$ also shifts the child $U_2$, by the same amount.
+				\item Take $\hat U_1 = U_2$, $\hat U_2 = U_2 - U_1$: same $X$ ($f$ absorbs the linear map), but the shift from $I_1$ \textbf{cancels} in $\hat U_2$.
+				\item Now $I_1$ moves only $\hat U_1$, while $I_2$ moves both: the data looks like $\hat U_2 \to \hat U_1$, a \textbf{reversed} graph.
 			\end{itemize}
 		\end{column}
 		\begin{column}{0.32\textwidth}
@@ -1345,7 +1345,7 @@
 	\onslide<3->
 	\textbf{What it gives us}
 	\begin{itemize}
-		\item We can tell which latent each intervention hits, and who is upstream of whom (e.g.\ a latent that only one intervention changes must be a source).
+		\item We can tell which latent each intervention targets, and who is upstream of whom (e.g.\ a latent that only one intervention changes must be a source).
 	\end{itemize}
 \end{frame}
 
@@ -1387,12 +1387,12 @@
 \end{frame}
 
 %======================================================================
-\section{Causal Disentanglement from Soft Interventions: the discrepancy-based VAE \hfill {\normalsize Joan}}
+\section{Causal Disentanglement from Soft Interventions: the discrepancy-based VAE}
 %======================================================================
 
-\begin{frame}{How do we learn the model in practice?}
+\begin{frame}[t]{How do we learn the model in practice?}
 	The theory tells us what the right model looks like. We turn each requirement into a training objective.
-	\bigskip
+	\vspace{1mm}
 	\begin{center}
 	\begin{tikzpicture}[x=1mm,y=1mm,
 			req/.style={draw=ETHBlue,fill=ETHBlue!12,rounded corners=2mm,minimum height=9mm,text width=70mm,align=center,font=\small,execute at begin node={\hyphenpenalty=10000}},
@@ -1411,36 +1411,81 @@
 		}
 	\end{tikzpicture}
 	\end{center}
-	\bigskip
-	\onslide<4->{Searching over all DAGs is combinatorial, so everything is \textbf{relaxed} and trained by gradient descent.}
+	\vfill
+	\onslide<4->{\centering Searching over all DAGs is combinatorial, so everything is \textbf{relaxed} and trained by gradient descent.\par}
+	\vfill
 \end{frame}
 
-\begin{frame}{The model: a VAE with a causal decoder}
-	\begin{center}
-		\includegraphics[width=0.72\textwidth]{figures/zh_fig4}
-	\end{center}
-	\vspace{-2mm}
+\begin{frame}[t]{The model: a VAE with a causal decoder}
+	\vspace*{-2.5mm plus 1filll}% -2.5mm offsets the frame-title spacing so the figure is centred
+	{\centering
+	\resizebox{\textwidth}{!}{%
+	\begin{tikzpicture}[x=1mm,y=1mm,
+			bx/.style={draw,rounded corners=1.5mm,minimum width=21mm,minimum height=10mm,align=center,font=\scriptsize,inner xsep=2.2mm,inner ysep=1.4mm,line width=0.6pt},
+			gry/.style={bx,fill=black!15}, blu/.style={bx,fill=vaeblue}, org/.style={bx,fill=vaeorange}, wht/.style={bx,fill=white},
+			ylw/.style={draw=vaeyellow,line width=1.3pt},
+			dec/.style={rounded corners=2.5mm,fill=vaedec,draw=black!70,line width=0.6pt},
+			va/.style={-{Stealth[length=2.6mm,width=2mm]},thick}]
+		% ---------------- observational path ----------------
+		\draw[dec] (76,-11.5) rectangle (166,7.5);
+		\node[font=\scriptsize] at (121,-9.2) {Decoder $p_{\theta,\varnothing}$};
+		\node[gry,ylw] (xo) at (0,0) {Observ.\\sample $X^{\varnothing}$};
+		\node[blu] (enc) at (29,0) {Encoder $q_\phi$};
+		\node[wht,ylw] (z) at (58,0) {Exogenous $\hat Z$};
+		\node[blu] (dO) at (91,0) {DSCM\\$(A_\theta, s_{\theta,\varnothing})$};
+		\node[wht] (uO) at (121,0) {Observ.\\causal $\hat U^{\varnothing}$};
+		\node[blu] (mO) at (151,0) {Mixing $f_\theta$};
+		\node[wht] (xr) at (185,0) {Observ.\\reconstruction $\hat X^{\varnothing}$};
+		\node[bx,fill=lreg!35] (kl) at (58,15) {KL\\regularization};
+		\node[bx,fill=lspa!40,minimum height=7.5mm] (sp) at (91,15) {Sparsity};
+		\node[bx,fill=lrec!30] (rec) at (91,27) {Reconstruction\\loss};
+		\draw[va] (xo) -- (enc); \draw[va] (enc) -- (z); \draw[va] (z) -- (dO);
+		\draw[va] (dO) -- (uO); \draw[va] (uO) -- (mO); \draw[va] (mO) -- (xr);
+		\draw[va] (z) -- (kl); \draw[va] (dO) -- (sp);
+		\draw[va] (xo.north) |- (rec.west);
+		\draw[va] (xr.north) |- (rec.east);
+		% ---------------- intervention path ----------------
+		\begin{scope}[visible on=<2->]
+			\draw[dec,draw=vaeyellow,line width=1.3pt] (76,-34.5) rectangle (166,-15.5);
+			\node[font=\scriptsize] at (121,-32.2) {Decoder $p_{\theta,I}$};
+			\node[gry,ylw] (li) at (0,-23) {Interv.\\label $I$};
+			\node[blu] (ienc) at (29,-23) {Interv.\\encoder $T_\phi$};
+			\node[wht,ylw] (ih) at (58,-23) {Interv.\ $\hat I$};
+			\node[blu] (dI) at (91,-23) {DSCM\\$(A_\theta, s_{\theta,I})$};
+			\node[wht] (uI) at (121,-23) {Counterfactual\\causal $\hat U^{I}$};
+			\node[blu] (mI) at (151,-23) {Mixing $f_\theta$};
+			\node[wht,ylw] (xv) at (185,-23) {Virtual\\counterfactual $\hat X^{I}$};
+			\node[gry] (xi) at (0,-43) {Interv.\\sample $X^{I}$};
+			\node[bx,fill=ldis!40] (mmd) at (91,-43) {MMD loss};
+			\draw[va] (li) -- (ienc); \draw[va] (ienc) -- (ih); \draw[va] (ih) -- (dI);
+			\draw[va] ([yshift=-1.8mm]z.east) -- ++(4,0) |- ([yshift=2.5mm]dI.west);
+			\draw[va] (dI) -- (uI); \draw[va] (uI) -- (mI); \draw[va] (mI) -- (xv);
+			\draw[dashed,thick,black!60] (dO.south) -- (dI.north);
+			\draw[dashed,thick,black!60] (mO.south) -- (mI.north);
+			\draw[va] (xi) -- (mmd);
+			\draw[va] (xv.south) |- (mmd.east);
+		\end{scope}
+	\end{tikzpicture}}\par}
+	\vspace{0pt plus 1filll}
 	\begin{itemize}
 		\item<1-> \textbf{Observational path}: a VAE whose decoder is a causal model followed by the mixing.
 		\item<2-> \textbf{Intervention path}: same noise $Z$, one mechanism shifted, same mixing.
 	\end{itemize}
-	\src{Figure: Zhang et al., 2023, Fig.\ 4.}
 \end{frame}
 
 \begin{frame}{The loss}
+	\newcommand{\Lreg}{\textcolor{lreg}{\mathcal{L}^{\mathrm{reg}}}}
+	\newcommand{\Lrec}{\textcolor{lrec}{\mathcal{L}^{\mathrm{recon}}}}
+	\newcommand{\Ldis}{\textcolor{ldis}{\mathcal{L}^{\mathrm{discrep}}}}
+	\newcommand{\Lspa}{\textcolor{lspa}{\mathcal{L}^{\mathrm{sparse}}}}
 	\[
-		\mathcal{L} = \mathbb{E}_{X^\varnothing}\Big[\mathcal{L}^{\mathrm{reg}}(X) + \beta\, \mathcal{L}^{\mathrm{recon}}(X)\Big] + \alpha\, \mathcal{L}^{\mathrm{discrep}} + \lambda\, \mathcal{L}^{\mathrm{sparse}}
+		\mathcal{L} = \mathbb{E}_{X^\varnothing}\Big[\Lreg(X) + \beta\, \Lrec(X)\Big] + \alpha\, \Ldis + \lambda\, \Lspa
 	\]
 	\begin{itemize}
-		\item<1-> $\mathcal{L}^{\mathrm{reg}} + \beta\,\mathcal{L}^{\mathrm{recon}}$: the usual VAE bound. Reproduce the \textbf{observational} data.
-		\item<2-> $\mathcal{L}^{\mathrm{discrep}} = -\sum_k \mathrm{MMD}\big(\tilde X^{I_k}, \D^{I_k}\big)$: reproduce every \textbf{interventional} dataset. No pairs needed.
-		\item<3-> $\mathcal{L}^{\mathrm{sparse}} = -\lVert A_\theta \rVert_1$: prefer the \textbf{sparsest} graph.
+		\item<1-> $\Lreg + \beta\,\Lrec$: the usual VAE bound. Reproduce the \textbf{observational} data.
+		\item<2-> $\Ldis = -\sum_k \mathrm{MMD}\big(\tilde X^{I_k}, \D^{I_k}\big)$: reproduce every \textbf{interventional} dataset. No pairs needed.
+		\item<3-> $\Lspa = -\lVert A_\theta \rVert_1$: prefer the \textbf{sparsest} graph.
 	\end{itemize}
-	\medskip
-	\onslide<4->
-	\begin{block}{Guarantees}
-		The loss lower-bounds the likelihood one would get with true counterfactual pairs, and with infinite data it recovers the generative process.
-	\end{block}
 \end{frame}
 
 \begin{frame}{Predicting unseen combinations}
@@ -1479,7 +1524,7 @@
 \end{frame}
 
 %======================================================================
-\section{Causal Disentanglement from Soft Interventions: experiments and conclusion \hfill {\normalsize Joan}}
+\section{Causal Disentanglement from Soft Interventions: experiments and conclusion}
 %======================================================================
 
 \begin{frame}{Data: a large Perturb-seq screen}
