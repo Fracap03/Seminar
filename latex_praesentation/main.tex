@@ -214,7 +214,7 @@
 			\node[lat,below right=of u1] (u4) {$U_4$};
 			\node[lat,below right=of u2] (u3) {$U_3$};
 			\draw[arr] (u1) -- (u2); \draw[arr] (u1) -- (u4); \draw[arr] (u2) -- (u3); \draw[arr] (u2) -- (u4);
-			\node[draw,dashed,rounded corners,fit=(u1)(u2)(u3)(u4),inner sep=2mm,label={[lbl]above:latent DAG $\G$}] (box) {};
+			\node[draw,dashed,rounded corners,fit=(u1)(u2)(u3)(u4),inner sep=2mm,label={[lbl]above:latent DAG $G$}] (box) {};
 			\node[trapezium,draw,fill=ETHBlue!15,shape border rotate=270,minimum height=8mm,minimum width=16mm,right=9mm of box,visible on=<2->,label={[lbl,label distance=2.5mm,visible on=<2->]above:mixing\\function}] (f) {$f$};
 			\node[draw,fill=ETHGray!15,minimum width=12mm,minimum height=22mm,right=9mm of f,visible on=<2->,label={[lbl,visible on=<2->]above:observed $X$}] (x) {};
 			\foreach \y in {-8,-4,0,4,8} \draw[ETHGray!60,visible on=<2->] ($(x.west)+(0,\y mm)$) -- ($(x.east)+(0,\y mm)$);
@@ -223,7 +223,7 @@
 		\end{tikzpicture}
 	\end{center}
 	\begin{itemize}
-		\item<1-> A few latent variables $U$, related by an unknown directed acyclic graph (DAG) $\G$.
+		\item<1-> A few latent variables $U$, related by an unknown directed acyclic graph (DAG) $G$.
 		\item<2-> An unknown mixing function $f$ maps them to what we observe.
 		\item<3-> Goal: recover the latent variables \emph{and} their causal graph from samples of $X$.
 	\end{itemize}
@@ -261,8 +261,8 @@
 			\[
 				X = f(U), \qquad p(u) = \prod_i p\big(u_i \mid u_{\pa(i)}\big)
 			\]
-			Dependent latents: a DAG $\G$.\\
-			Goal: recover the latents \emph{and} $\G$.
+			Dependent latents: a DAG $G$.\\
+			Goal: recover the latents \emph{and} $G$.
 		\end{column}
 	\end{columns}
 \end{frame}
@@ -328,14 +328,14 @@
 
 \begin{frame}{Problem setup}
 	\[
-		X = f(U), \qquad U \sim \PP_U = \prod_{i=1}^{p} \PP\big(U_i \mid U_{\pa_\G(i)}\big)
+		X = f(U), \qquad p(u) = \prod_{i=1}^{p} p_i\big(u_i \mid u_{\pa(i)}\big)
 	\]
 	\begin{columns}[onlytextwidth,c]
 		\begin{column}{0.56\textwidth}
 			\begin{itemize}
 				\item $X = (X_1,\dots,X_n)$: observed variables.
 				\item $U = (U_1,\dots,U_p)$: latent causal variables.
-				\item $\G$: DAG on $\{1,\dots,p\}$.
+				\item $G$: DAG on $\{1,\dots,p\}$.
 				\item $f\colon \mathbb{R}^p \to \mathbb{R}^n$: deterministic mixing function.
 			\end{itemize}
 		\end{column}
@@ -347,7 +347,7 @@
 	\medskip
 	\onslide<2->
 	\begin{block}{Unknown}
-		The latent variables $U$, their number $p$, the graph $\G$, the mixing $f$, and which latent each intervention targets.
+		The latent variables $U$, their number $p$, the graph $G$, the mixing $f$, and which latent each intervention targets.
 	\end{block}
 	\onslide<3->
 	\src{Figure: Zhang et al., 2023, Fig.\ 1.}
@@ -380,12 +380,12 @@
 		\begin{scope}[visible on=<4->]
 		% relabeled and rescaled model
 		\node[lbl] at (95mm,10mm) {\textbf{relabeled and rescaled}};
-		\node[lat] (b2) at (86mm,0) {$\tilde U_2$};
-		\node[lat] (b1) at (104mm,0) {$\tilde U_1$};
+		\node[lat] (b2) at (86mm,0) {$\hat U_2$};
+		\node[lat] (b1) at (104mm,0) {$\hat U_1$};
 		\draw[arr] (b2) -- (b1);
 		\node[draw,dashed,rounded corners,fit=(b1)(b2),inner sep=1.5mm] (B) {};
-		\node[lbl,below=1.5mm of B] {$\tilde U_1 = 2\,U_2,\quad \tilde U_2 = U_1 \quad\Rightarrow\quad \tilde U \crl U$};
-		\draw[arr] (B) -- node[lbl,above] {$\tilde f$} (x);
+		\node[lbl,below=1.5mm of B] {$\hat U_1 = 2\,U_2,\quad \hat U_2 = U_1 \quad\Rightarrow\quad \hat U \crl U$};
+		\draw[arr] (B) -- node[lbl,above] {$\hat f$} (x);
 		\end{scope}
 		\draw[arr,visible on=<3->] (A) -- node[lbl,above] {$f$} (x);
 	\end{tikzpicture}
@@ -393,7 +393,7 @@
 \end{frame}
 
 \begin{frame}{What does an intervention do?}
-	An intervention $I$ with target $i$ changes one conditional probability, $\PP(U_i \mid U_{\pa(i)})$, while all the others stay the same.
+	An intervention $I$ with target $i$ changes one conditional density, $p_i(u_i \mid u_{\pa(i)})$, while all the others stay the same.
 	\medskip
 	\begin{center}
 	\begin{tikzpicture}
@@ -401,18 +401,18 @@
 			\node[lat] (a) {$U_1$}; \node[lat,right=12mm of a] (b) {$U_2$};
 			\draw[arr] (a) -- (b);
 			\node[lbl,above=5mm of $(a)!0.5!(b)$] {\textbf{Observational}};
-			\node[lbl,below=5mm of $(a)!0.5!(b)$] {$\PP(U_2 \mid U_1)$};
+			\node[lbl,below=5mm of $(a)!0.5!(b)$] {$p_2(u_2 \mid u_1)$};
 		\end{scope}
 		\begin{scope}[xshift=45mm,visible on=<2->]
 			\node[lat] (a) {$U_1$}; \node[intv,right=12mm of a] (b) {$U_2$};
 			\node[lbl,above=5mm of $(a)!0.5!(b)$] {\textbf{Hard} (perfect)};
-			\node[lbl,below=5mm of $(a)!0.5!(b)$] {\red{$\PP^I(U_2)$}};
+			\node[lbl,below=5mm of $(a)!0.5!(b)$] {\red{$p_2^I(u_2)$}};
 		\end{scope}
 		\begin{scope}[xshift=90mm,visible on=<3->]
 			\node[lat] (a) {$U_1$}; \node[intv,right=12mm of a] (b) {$U_2$};
 			\draw[gone] (a) -- (b);
 			\node[lbl,above=5mm of $(a)!0.5!(b)$] {\textbf{Soft} (imperfect)};
-			\node[lbl,below=5mm of $(a)!0.5!(b)$] {\red{$\PP^I(U_2 \mid U_1)$}};
+			\node[lbl,below=5mm of $(a)!0.5!(b)$] {\red{$p_2^I(u_2 \mid u_1)$}};
 		\end{scope}
 	\end{tikzpicture}
 	\end{center}
@@ -420,7 +420,7 @@
 		\item<2-> \textbf{Hard}: the target no longer depends on its parents.
 		\item<3-> \textbf{Soft}: changes the mechanism of the dependency (hard is a special case).
 		\begin{itemize}
-			\item Example, a shift by $a_i$: \quad $\PP^I(U_i = u + a_i \mid U_{\pa(i)}) = \PP(U_i = u \mid U_{\pa(i)})$.
+			\item Example, a shift by $a_i$: \quad $p_i^I(u + a_i \mid u_{\pa(i)}) = p_i(u \mid u_{\pa(i)})$.
 		\end{itemize}
 		\item<4-> Each intervention targets a single latent variable: \emph{atomic} interventions.
 	\end{itemize}
@@ -629,7 +629,7 @@
 		% equivalent candidate
 		\node[lat] (c) at (38mm,0) {$Z_2$}; \node[lat] (d) at (52mm,0) {$Z_1$};
 		\draw[arr] (c) -- (d);
-		\node[lbl,text=ETHBlue] (tb) at (45mm,8mm) {\textbf{renamed and rescaled}};
+		\node[lbl,text=ETHBlue] (tb) at (45mm,8mm) {\textbf{relabeled and rescaled}};
 		\node[lbl] (cb) at (45mm,-9mm) {$Z_2 = U_1,\ Z_1 = 2\,U_2$};
 		% wrong candidate
 		\node[lat,draw=ETHRed,text=ETHRed] (e) at (88mm,0) {$Z_1$}; \node[lat,draw=ETHRed,text=ETHRed] (g) at (102mm,0) {$Z_2$};
@@ -645,7 +645,7 @@
 		\node[lat] at (a) {$U_1$}; \node[lat] at (b) {$U_2$}; \draw[arr] (a) -- (b);
 		\node[lat] at (c) {$Z_2$}; \node[lat] at (d) {$Z_1$}; \draw[arr] (c) -- (d);
 		\node[lbl] at (ta) {\textbf{truth}}; \node[lbl] at (ca) {$(f^{-1}, G)$};
-		\node[lbl,text=ETHBlue] at (tb) {\textbf{renamed and rescaled}}; \node[lbl] at (cb) {$Z_2 = U_1,\ Z_1 = 2\,U_2$};
+		\node[lbl,text=ETHBlue] at (tb) {\textbf{relabeled and rescaled}}; \node[lbl] at (cb) {$Z_2 = U_1,\ Z_1 = 2\,U_2$};
 	\end{tikzpicture}
 	\end{center}
 	\begin{center}
@@ -728,7 +728,7 @@
 		\setlength{\itemsep}{3.5mm}
 		\item \textbf{Latent causal structure:} the latent variables follow a DAG $G$, with the factorization
 		\[
-			p(u) = \prod_{i=1}^{n} p_i\big(u_i \mid u_{\pa(i)}\big).
+			p(u) = \prod_{i=1}^{p} p_i\big(u_i \mid u_{\pa(i)}\big).
 		\]
 		\item \textbf{Multi-environment data:} unpaired observations, known environment labels and unknown intervention targets.
 		\item \textbf{Mechanism invariance:} the mixing function and all non-intervened causal mechanisms are shared across environments.
@@ -756,7 +756,7 @@
 				\draw[gone] (c) -- (d);
 			\end{tikzpicture}}}
 		\]
-		\item \textbf{Known latent dimension:} the number $n$ of latent variables is given.
+		\item \textbf{Known latent dimension:} the number $p$ of latent variables is given.
 		\item \textbf{Standard faithfulness}, as in the common setup.
 	\end{itemize}
 \end{frame}
@@ -920,12 +920,12 @@
 
 \begin{frame}{Theorem 3.4: arbitrary number of latent variables}
 	\setupkey[1]
-	\framesubtitle{The number $n$ of latent variables is arbitrary, but known}
+	\framesubtitle{The number $p$ of latent variables is arbitrary, but known}
 	\begin{columns}[onlytextwidth,t]
 		\begin{column}{0.4\textwidth}
 			\begin{center}
 			\begin{tikzpicture}[env/.style={draw,fill=ETHGray!15,minimum width=9mm,minimum height=6mm,font=\scriptsize}]
-				\foreach \k/\i/\y in {1/1/0,2/2/-8.5,3/n/-20}{
+				\foreach \k/\i/\y in {1/1/0,2/2/-8.5,3/p/-20}{
 					\node[intv,minimum size=7mm] (u\k) at (0,\y mm) {\scriptsize$U_\i$};
 					\node[env] (e\k) at (17mm,\y mm) {$e_\i$};
 					\node[env] (f\k) at (29mm,\y mm) {$e_\i'$};
@@ -1172,7 +1172,7 @@
 \end{frame}
 
 %======================================================================
-\section{Limitations, and motivation for Causal Disentanglement}
+\section{Limitations, and motivation for Causal Disentanglement from Soft Interventions}
 %======================================================================
 
 \begin{frame}{Limitations of the nonparametric result}
@@ -1380,7 +1380,7 @@
 		\node[font=\scriptsize] at (121,-9.2) {Decoder $p_{\theta,\varnothing}$};
 		\node[gry,ylw] (xo) at (0,0) {Observ.\\sample $X^{\varnothing}$};
 		\node[blu] (enc) at (29,0) {Encoder $q_\phi$};
-		\node[wht,ylw] (z) at (58,0) {Exogenous $\hat Z$};
+		\node[wht,ylw] (z) at (58,0) {Exogenous $\hat\varepsilon$};
 		\node[blu] (dO) at (91,0) {DSCM\\$(A_\theta, s_{\theta,\varnothing})$};
 		\node[wht] (uO) at (121,0) {Observ.\\causal $\hat U^{\varnothing}$};
 		\node[blu] (mO) at (151,0) {Mixing $f_\theta$};
@@ -1418,7 +1418,7 @@
 	\vspace{0pt plus 1filll}
 	\begin{itemize}
 		\item<1-> \textbf{Observational path}: a VAE whose decoder is a causal model followed by the mixing.
-		\item<2-> \textbf{Intervention path}: same noise $Z$, one mechanism shifted, same mixing.
+		\item<2-> \textbf{Intervention path}: same noise $\hat\varepsilon$, one mechanism shifted, same mixing.
 	\end{itemize}
 \end{frame}
 
@@ -1435,6 +1435,8 @@
 		\item<2-> $\Ldis = -\sum_k \mathrm{MMD}\big(\tilde X^{I_k}, \D^{I_k}\big)$: reproduce every \textbf{interventional} dataset. No pairs needed.
 		\item<3-> $\Lspa = -\lVert A_\theta \rVert_1$: prefer the \textbf{sparsest} graph.
 	\end{itemize}
+	\vfill
+	{\footnotesize\textcolor{ETHGray}{Notation: intervention $I_k$ produces environment $e_k$, so $\D^{I_k} = \D^{e_k}$; the superscript $\varnothing$ marks the observational environment $e_0$.}\par}
 \end{frame}
 
 %======================================================================
@@ -1596,7 +1598,7 @@
 		Latent mechanisms & nonparametric & nonparametric \\
 		Mixing $f$ & any smooth invertible map & full-rank polynomial (includes linear) \\
 		Interventions & hard only & soft, hard included \\
-		How many & $n=2$: one per node, plus observational\newline any $n$: a pair per node & at least one per node, plus observational \\
+		How many & $p=2$: one per node, plus observational\newline any $p$: a pair per node & at least one per node, plus observational \\
 		Number of latents & assumed known & identified from the data \\
 		Targets & unknown & unknown \\
 		What is identified & latents up to rescaling, graph & graph and targets; effect of unseen combinations of interventions \\
