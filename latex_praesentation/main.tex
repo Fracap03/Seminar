@@ -59,6 +59,23 @@
 	\end{tikzpicture}\par\vspace*{-\baselineskip}\vspace*{-\parskip}%
 }
 
+% small copy of the setup diagram (U -f-> X -h-> Z, with psi back), top-right corner
+\newcommand{\setupdiagram}{%
+	\begin{tikzpicture}[remember picture,overlay]
+		\begin{scope}[shift={($(current page.north east)+(-9.5mm,-14.3mm)$)},
+				sb/.style={draw,rounded corners=1pt,minimum height=4.6mm,inner xsep=1mm,font=\scriptsize}]
+			\node[sb,draw=ETHBlue,fill=ETHBlue!10,anchor=east] (sz) at (0,0) {$Z \sim q(z)$};
+			\node[sb,fill=ETHGray!15,anchor=east] (sx) at ([xshift=-7mm]sz.west) {$X$};
+			\node[sb,dashed,draw=black!55,anchor=east] (su) at ([xshift=-7mm]sx.west) {$U \sim p(u)$};
+			\draw[arr] (su) -- node[above=-0.6mm,pos=0.42,font=\scriptsize] {$f$} (sx);
+			\draw[arr,ETHBlue] (sx) -- node[above=-0.6mm,pos=0.42,font=\scriptsize,text=ETHBlue] {$h$} (sz);
+			\node[fill=white,inner sep=0.6pt,font=\scriptsize,text=black!70] at ([yshift=-0.9mm]su.south) {$G$};
+			\node[fill=white,inner sep=0.6pt,font=\scriptsize,text=ETHBlue] at ([yshift=-0.9mm]sz.south) {$G'$};
+			\draw[arr,ETHPurple,dashed] ([yshift=0.5mm]sz.north) to[out=140,in=40] node[above=-0.6mm,font=\scriptsize,text=ETHPurple] {$\psi = f^{-1} \circ h^{-1}$} ([yshift=0.5mm]su.north);
+		\end{scope}
+	\end{tikzpicture}\par\vspace*{-\baselineskip}\vspace*{-\parskip}%
+}
+
 % ---- Candidate models of the experiment (colours of Fig. 3 in von Kuegelgen et al.) ----
 % colours of the discrepancy-VAE diagram (Fig. 4 in Zhang et al.)
 % one colour per loss term, shared by the VAE diagram and the loss slide
@@ -697,10 +714,10 @@
 
 \begin{frame}{Setup: from hidden variables to a learned representation}
 	\begin{center}
-	\begin{tikzpicture}[bx/.style={draw,rounded corners,minimum width=20mm,minimum height=11mm,font=\large}]
-		\node[bx,dashed,draw=black!55] (u) {$U$};
-		\node[bx,fill=ETHGray!15,right=28mm of u] (x) {$X$};
-		\node[bx,draw=ETHBlue,thick,fill=ETHBlue!10,right=28mm of x] (z) {$Z$};
+	\begin{tikzpicture}[bx/.style={draw,rounded corners,minimum width=24mm,minimum height=13mm,font=\normalsize}]
+		\node[bx,dashed,draw=black!55] (u) {$U \sim p(u)$};
+		\node[bx,fill=ETHGray!15,right=26mm of u] (x) {$X \sim p_X(x)$};
+		\node[bx,draw=ETHBlue,thick,fill=ETHBlue!10,right=26mm of x] (z) {$Z \sim q(z)$};
 		\draw[arr] (u) -- node[above,font=\normalsize] {$f$} node[lbl,below] {mixing} (x);
 		\draw[arr,ETHBlue] (x) -- node[above,font=\normalsize,text=ETHBlue] {$h$} node[lbl,below,text=ETHBlue] {encoder} (z);
 		\node[lbl,above=2mm of u] {hidden causal variables};
@@ -722,8 +739,8 @@
 	\end{center}
 \end{frame}
 
-\begin{frame}{General assumptions: recall from the common setup}
-	\setupkey
+\begin{frame}{General assumptions: recall}
+	\setupdiagram
 	\begin{itemize}
 		\setlength{\itemsep}{3.5mm}
 		\item \textbf{Latent causal structure:} the latent variables follow a DAG $G$, with the factorization
@@ -737,12 +754,14 @@
 \end{frame}
 
 \begin{frame}{General assumptions: additional assumptions}
-	\setupkey
+	\setupdiagram
 	\begin{itemize}
 		\setlength{\itemsep}{3.5mm}
 		\item \textbf{Mixing:} $f$ is a diffeomorphism onto its image. No parametric form is imposed.
 		\[
 			X = f(U)
+			\qquad\qquad
+			\vcenter{\hbox{\setlength{\fboxsep}{1.5mm}\fcolorbox{black!45}{black!4}{\scriptsize\begin{tabular}{@{}l@{}}\textbf{Recall: diffeomorphism}\\ bijective, differentiable, with differentiable inverse\end{tabular}}}}
 		\]
 		\item \textbf{Perfect stochastic interventions:} the target no longer depends on its parents.
 		\[
@@ -762,7 +781,7 @@
 \end{frame}
 
 \begin{frame}{What is the learning target?}
-	\setupkey[1]
+	\setupdiagram
 	\begin{columns}[onlytextwidth]
 		\begin{column}{0.58\textwidth}
 			\begin{itemize}
@@ -801,7 +820,7 @@
 %======================================================================
 
 \begin{frame}{Theorem 3.2: bivariate identifiability}
-	\setupkey[1]
+	\setupdiagram
 	\framesubtitle{Two latent variables, three environments}
 	\begin{columns}[onlytextwidth,t]
 		\begin{column}{0.36\textwidth}
@@ -841,7 +860,7 @@
 \end{frame}
 
 \begin{frame}{Proof strategy: eliminating cross-dependencies}
-	\setupkey
+	\setupdiagram
 	\framesubtitle{$U = \psi(Z)$, $\psi = f^{-1} \circ h^{-1}$: an arbitrary diffeomorphism}
 	\begin{center}
 		\renewcommand{\jacsize}{11mm}
@@ -869,7 +888,7 @@
 \end{frame}
 
 \begin{frame}{Proof idea: eliminating the first off-diagonal entry}
-	\setupkey
+	\setupdiagram
 	\framesubtitle{Aligned targets: compare $e_0$ with $e_1$, the intervention on the root}
 	\begin{columns}[onlytextwidth]
 		\begin{column}{0.7\textwidth}
@@ -892,13 +911,13 @@
 \end{frame}
 
 \begin{frame}{Completing the proof: assumptions used}
-	\setupkey[1]
+	\setupdiagram
 	\framesubtitle{A proof sketch, not the complete proof of Theorem 3.2}
 	\begin{center}
 		\renewcommand{\jacsize}{9mm}
 		\jacobian{jd}{$\ast$}{jz}{$0$}{jr}{$\ast$}{jd}{$\ast$}
 		\quad{\Huge$\Rightarrow$}\quad
-		\jacobian{jd}{$\ast$}{jz}{$0$}{jh}{$0$}{jd}{$\ast$}
+		\jacobian{jd}{$\ast$}{jz}{$0$}{jh}{$0$}{jd}{$\ast$}\hspace*{26mm}
 	\end{center}
 	\begin{center}
 		\renewcommand{\arraystretch}{1.4}
@@ -919,7 +938,7 @@
 \end{frame}
 
 \begin{frame}{Theorem 3.4: arbitrary number of latent variables}
-	\setupkey[1]
+	\setupdiagram
 	\framesubtitle{The number $p$ of latent variables is arbitrary, but known}
 	\begin{columns}[onlytextwidth,t]
 		\begin{column}{0.4\textwidth}
@@ -956,7 +975,7 @@
 \end{frame}
 
 \begin{frame}{Causal influence: a simple example}
-	\setupkey
+	\setupdiagram
 	\framesubtitle{$U_1 \sim \mathcal{N}(0,1)$, \ $U_2 = 2U_1 + \varepsilon_2$, \ $\varepsilon_2 \sim \mathcal{N}(0,1)$}
 	\begin{columns}[onlytextwidth]
 		\begin{column}{0.44\textwidth}
@@ -1014,7 +1033,7 @@
 \end{frame}
 
 \begin{frame}{Causal influence: definition}
-	\setupkey[1]
+	\setupdiagram
 	\begin{columns}[onlytextwidth]
 		\begin{column}{0.36\textwidth}
 			\centering
@@ -1033,6 +1052,7 @@
 			\end{tikzpicture}
 		\end{column}
 		\begin{column}{0.61\textwidth}
+			\vspace*{5mm}
 			\[
 				p_j^{i \to j}\big(u_j \mid u_{\pa(j) \setminus \{i\}}\big) = \int p_j\big(u_j \mid u_{\pa(j)}\big)\, p_i(u_i)\, \mathrm{d}u_i
 			\]
@@ -1052,12 +1072,12 @@
 \end{frame}
 
 \begin{frame}{Ground truth: how the data are generated}
-	\setupkey
+	\setupdiagram
 	\begin{center}
 	\colorlet{candcol}{black!65}
 	\begin{tikzpicture}
 		\node[draw=candcol,line width=1.1pt,fill=black!8,rounded corners=2pt,minimum width=24mm,minimum height=45mm,align=center] (fbox) at (54.5mm,-16mm) {{\scriptsize\bfseries Shared}\\{\scriptsize\bfseries nonlinear mixing}\\[2mm]{\LARGE$f$}\\[2mm]{\scriptsize 3-layer}\\{\scriptsize invertible MLP}};
-		\node[font=\scriptsize,text=black!65,anchor=south,inner sep=0pt] at ([yshift=1.5mm]fbox.north) {fixed, unknown};
+		\node[font=\scriptsize,text=black!65,anchor=south east,inner sep=0pt] at ([yshift=1.5mm,xshift=-2mm]fbox.north west) {fixed, unknown};
 		\node[font=\footnotesize] at (54.5mm,-43mm) {$U \xrightarrow{\;f\;} X$};
 		% #1 y-shift, #2 environment, #3 edge, #4 target, #5 mechanism
 		\foreach \y/\e/\edge/\tgt/\mech in {
@@ -1087,35 +1107,35 @@
 \end{frame}
 
 \begin{frame}{Candidate 1: correct graph, aligned targets}
-	\setupkey
+	\setupdiagram
 	\begin{center}
 		\candpicture{1}{vkblue}{1}{1}{1}{0}{2}
 	\end{center}
 \end{frame}
 
 \begin{frame}{Candidate 2: correct graph, misaligned targets}
-	\setupkey
+	\setupdiagram
 	\begin{center}
 		\candpicture{2}{vkorange}{1}{0}{2}{1}{1}
 	\end{center}
 \end{frame}
 
 \begin{frame}{Candidate 3: incorrect graph, aligned targets}
-	\setupkey
+	\setupdiagram
 	\begin{center}
 		\candpicture{3}{vkred}{0}{0}{1}{0}{2}
 	\end{center}
 \end{frame}
 
 \begin{frame}{Candidate 4: incorrect graph, misaligned targets}
-	\setupkey
+	\setupdiagram
 	\begin{center}
 		\candpicture{4}{vkpurple}{0}{0}{2}{0}{1}
 	\end{center}
 \end{frame}
 
 \begin{frame}{Maximum likelihood and model selection}
-	\setupkey
+	\setupdiagram
 	\begin{center}
 	\begin{tikzpicture}
 		% common input datasets
@@ -1156,7 +1176,7 @@
 \end{frame}
 
 \begin{frame}{Experimental results}
-	\setupkey
+	\setupdiagram
 	\begin{center}
 	\begin{tikzpicture}
 		\candmini{0mm}{0mm}{vkblue}{1}{1}{1}{0}{2}
