@@ -47,7 +47,7 @@
 \newcommand{\atag}[1]{\text{\textcolor{ETHBlue}{\scriptsize\bfseries #1}}}
 % Small legend in the top-right corner recalling the general setting (used on the additional-paper slides)
 \newcommand{\setupkey}[1][0]{% optional argument 1: also show the equivalence row
-	\ifnum#1=1 \def\setupkeyextra{\\ $\crl$ & $Z_{\pi(i)} = \phi_i(U_i)$}\else \def\setupkeyextra{}\fi
+	\ifnum#1=1 \def\setupkeyextra{\\ $\crl$ & $U_i = \psi_i\big(Z_{\pi(i)}\big)$}\else \def\setupkeyextra{}\fi
 	\begin{tikzpicture}[remember picture,overlay]
 		\node[anchor=north east,inner sep=0pt,xshift=-9.5mm,yshift=-3.5mm] at (current page.north east) {%
 			\scriptsize\renewcommand{\arraystretch}{0.88}%
@@ -366,11 +366,11 @@
 		\begin{scope}[visible on=<4->]
 		% relabeled and rescaled model
 		\node[lbl] at (95mm,10mm) {\textbf{relabeled and rescaled}};
-		\node[lat] (b2) at (86mm,0) {$\hat U_2$};
-		\node[lat] (b1) at (104mm,0) {$\hat U_1$};
+		\node[lat] (b2) at (86mm,0) {$Z_2$};
+		\node[lat] (b1) at (104mm,0) {$Z_1$};
 		\draw[arr] (b2) -- (b1);
 		\node[draw,dashed,rounded corners,fit=(b1)(b2),inner sep=1.5mm] (B) {};
-		\node[lbl,below=1.5mm of B] {$\hat U_1 = 2\,U_2,\quad \hat U_2 = U_1 \quad\Rightarrow\quad \hat U \crl U$};
+		\node[lbl,below=1.5mm of B] {$Z_1 = 2\,U_2,\quad Z_2 = U_1 \quad\Rightarrow\quad Z \crl U$};
 		\draw[arr] (B) -- node[lbl,above] {$\hat f$} (x);
 		\end{scope}
 		\draw[arr,visible on=<3->] (A) -- node[lbl,above] {$f$} (x);
@@ -624,7 +624,7 @@
 		\begin{column}{0.68\textwidth}
 			\begin{align*}
 				p(u) &= p_1(u_1)\; p_2(u_2 \mid u_1)\; p_3(u_3 \mid u_2) \\[1mm]
-				p^e(u) &= p_1(u_1)\; \underbrace{\red{p_2^e(u_2 \mid u_1)}}_{\text{changed mechanism}}\; p_3(u_3 \mid u_2)
+				p^I(u) &= p_1(u_1)\; \underbrace{\red{p_2^I(u_2 \mid u_1)}}_{\text{changed mechanism}}\; p_3(u_3 \mid u_2)
 			\end{align*}
 		\end{column}
 	\end{columns}
@@ -760,7 +760,7 @@
 		\]
 		\item \textbf{Perfect stochastic interventions:} the target no longer depends on its parents.
 		\[
-			p_i\big(u_i \mid u_{\pa(i)}\big) \ \longrightarrow\ \red{\tilde p_i(u_i)}
+			p_i\big(u_i \mid u_{\pa(i)}\big) \ \longrightarrow\ \red{p_i^I(u_i)}
 			\qquad\qquad
 			\vcenter{\hbox{\begin{tikzpicture}
 				\node[lat,minimum size=6mm] (a) {\scriptsize$U_1$}; \node[lat,minimum size=6mm,right=7mm of a] (b) {\scriptsize$U_2$};
@@ -784,15 +784,15 @@
 				\item We can only recover it up to permutation and element-wise reparametrization.
 			\end{itemize}
 			\[
-				(h, G') \crl (f^{-1}, G)
+				Z \crl U
 			\]
 			\[
-				Z_{\pi(i)} = \phi_i(U_i)
+				U_i = \psi_i\big(Z_{\pi(i)}\big)
 			\]
 			with
 			\begin{itemize}
 				\item $\pi$: permutation;
-				\item $\phi_i$: invertible scalar transformation.
+				\item $\psi_i$: invertible scalar transformation.
 			\end{itemize}
 		\end{column}
 		\begin{column}{0.38\textwidth}
@@ -802,8 +802,8 @@
 				\draw[arr] (a) -- (b);
 				\node[lat,below=14mm of a] (c) {$Z_2$}; \node[lat,right=12mm of c] (d) {$Z_1$};
 				\draw[arr] (c) -- (d);
-				\draw[dashed,ETHBlue,thick] (a) -- node[lbl,left] {$\phi_1$} (c);
-				\draw[dashed,ETHBlue,thick] (b) -- node[lbl,right] {$\phi_2$} (d);
+				\draw[dashed,ETHBlue,thick] (a) -- node[lbl,left] {$\psi_1$} (c);
+				\draw[dashed,ETHBlue,thick] (b) -- node[lbl,right] {$\psi_2$} (d);
 				\node[lbl,left=2mm of a] {truth}; \node[lbl,left=2mm of c] {learned};
 			\end{tikzpicture}
 		\end{column}
@@ -840,15 +840,15 @@
 				\item[\textbf{A1}] Smooth densities with full support.
 				\item[\textbf{A2}] One observational environment and one perfect intervention per latent variable.
 				\item[\textbf{A3}] Interventional discrepancy: for all $u$,
-				$\displaystyle \frac{\partial}{\partial u_i}\, \frac{\tilde p_i(u_i)}{p_i(u_i \mid u_{\pa(i)})} \neq 0$.
-				\item[\textbf{A4}] Genericity: the ratio $\tilde p_2(U_2) / p_2(U_2 \mid U_1)$ does not have the same distribution in $e_0$ and $e_1$.
+				$\displaystyle \frac{\partial}{\partial u_i}\, \frac{p_i^I(u_i)}{p_i(u_i \mid u_{\pa(i)})} \neq 0$.
+				\item[\textbf{A4}] Genericity: the ratio $p_2^I(U_2) / p_2(U_2 \mid U_1)$ does not have the same distribution in $e_0$ and $e_1$.
 			\end{itemize}
 		\end{column}
 	\end{columns}
 	\begin{block}{Theorem 3.2}
 		Under A1--A4, any candidate $(h, G')$ that fits all environments satisfies
 		\[
-			(h, G') \crl (f^{-1}, G) .
+			Z \crl U .
 		\]
 		The latent variables and their causal graph are identified up to permutation and element-wise rescaling.
 	\end{block}
@@ -891,8 +891,8 @@
 				q^e(z) &\overset{\atag{A1}}{=} p^e\big(\psi(z)\big)\, \lvert \det J_\psi(z) \rvert
 				\quad\Longrightarrow\quad
 				\frac{q^{e_1}(z)}{q^{e_0}(z)} = \frac{p^{e_1}(\psi(z))}{p^{e_0}(\psi(z))} \\[2mm]
-				\uncover<2->{\frac{p^{e_1}(u)}{p^{e_0}(u)}} &\uncover<2->{\overset{\atag{A2}}{=} \frac{\tilde p_1(u_1)\, \cancel{p_2(u_2 \mid u_1)}}{p_1(u_1)\, \cancel{p_2(u_2 \mid u_1)}} = \frac{\tilde p_1(u_1)}{p_1(u_1)} =: R_1(u_1)} \\[2mm]
-				\uncover<3->{S_1(z_1)} &\uncover<3->{:= \frac{\tilde q_1(z_1)}{q_1(z_1)} = R_1\big(\psi_1(z_1, z_2)\big)} \\[2mm]
+				\uncover<2->{\frac{p^{e_1}(u)}{p^{e_0}(u)}} &\uncover<2->{\overset{\atag{A2}}{=} \frac{p_1^I(u_1)\, \cancel{p_2(u_2 \mid u_1)}}{p_1(u_1)\, \cancel{p_2(u_2 \mid u_1)}} = \frac{p_1^I(u_1)}{p_1(u_1)} =: R_1(u_1)} \\[2mm]
+				\uncover<3->{S_1(z_1)} &\uncover<3->{:= \frac{q_1^I(z_1)}{q_1(z_1)} = R_1\big(\psi_1(z_1, z_2)\big)} \\[2mm]
 				\uncover<4->{0} &\uncover<4->{= R_1'\big(\psi_1(z)\big)\, \frac{\partial \psi_1(z)}{\partial z_2}
 				\quad\overset{\atag{A3}}{\Longrightarrow}\quad \boxed{\frac{\partial \psi_1}{\partial z_2} = 0}}
 			\end{align*}
@@ -928,7 +928,7 @@
 		\end{tabular}
 	\end{center}
 	\begin{center}
-		$\Longrightarrow\quad (h, G') \crl (f^{-1}, G)$
+		$\Longrightarrow\quad Z \crl U$
 	\end{center}
 \end{frame}
 
@@ -956,14 +956,14 @@
 				\item[\textbf{A1}] Smooth densities with full support.
 				\item[\textbf{A2$'$}] At least one pair of perfect interventions per latent variable, with unknown targets.
 				\item[\textbf{A3$'$}] Interventional discrepancy between the two paired mechanisms: for all $u_i$,
-				$\displaystyle \Big(\frac{\tilde p_i'}{\tilde p_i}\Big)'(u_i) \neq 0$.
+				$\displaystyle \Big(\frac{p_i^{I'}}{p_i^{I}}\Big)'(u_i) \neq 0$.
 			\end{itemize}
 		\end{column}
 	\end{columns}
 	\begin{block}{Theorem 3.4}
 		Under A1, A2$'$, A3$'$, any candidate $(h, G')$ that fits all environments satisfies
 		\[
-			(h, G') \crl (f^{-1}, G) .
+			Z \crl U .
 		\]
 		The latent variables and their causal graph are identified up to permutation and element-wise rescaling.
 	\end{block}
@@ -1056,7 +1056,7 @@
 			\]
 			\uncover<2->{
 			\begin{block}{Theorem 4.2: causal influences are preserved under $\crl$}
-				If $Z$ is equivalent to $U$, i.e.\ $Z_{\pi(i)} = \phi_i(U_i)$ for all $i$, then for every edge $U_i \to U_j$:
+				If $Z \crl U$, i.e.\ $U_i = \psi_i\big(Z_{\pi(i)}\big)$ for all $i$, then for every edge $U_i \to U_j$:
 				\[
 					\mathfrak{C}^{P_U}_{i \to j} = \mathfrak{C}^{Q_Z}_{\pi(i) \to \pi(j)} .
 				\]
@@ -1077,8 +1077,8 @@
 		% #1 y-shift, #2 environment, #3 edge, #4 target, #5 mechanism
 		\foreach \y/\e/\edge/\tgt/\mech in {
 				0mm/0/1/0/{$U_1 = \varepsilon_1,\quad U_2 = \alpha U_1 + \varepsilon_2$},
-				-16mm/1/1/1/{$U_1 = \tilde\varepsilon_1 \sim \mathcal{N}(m_1, 1)$},
-				-32mm/2/0/2/{$U_2 = \tilde\varepsilon_2 \sim \mathcal{N}(m_2, 1)$}}{
+				-16mm/1/1/1/{$U_1 = \varepsilon_1^I \sim \mathcal{N}(m_1, 1)$},
+				-32mm/2/0/2/{$U_2 = \varepsilon_2^I \sim \mathcal{N}(m_2, 1)$}}{
 			\begin{scope}[yshift=\y]
 				\node[font=\scriptsize,anchor=east] at (-2.5mm,0) {\mech};
 				\node[draw=candcol,line width=1.1pt,rounded corners=2pt,fill=black!4,minimum width=38mm,minimum height=13mm] at (18mm,0) {};
@@ -1276,7 +1276,7 @@
 	\onslide<2->
 	\textbf{Why do we need it?}
 	\begin{itemize}
-		\item It allows us to learn the latents up to an affine map, $\hat U = U\Lambda + b$, from observational data alone.
+		\item It allows us to learn the latents up to an affine map, $Z = U\Lambda + b$, from observational data alone.
 		\item Any affine map can be absorbed by $f$.
 		\item It allows us to learn the number of latents $p$: the smallest number that can generate the data.
 		\item All later steps in the proof work with linear combinations of the latents: the problem becomes a \textbf{linear} unmixing, and interventions have to find $\Lambda$.
@@ -1290,8 +1290,8 @@
 			\begin{itemize}
 				\item Truth: $U_1 \to U_2$ with $U_2 = U_1 + \varepsilon_2$. $I_i$ changes $U_i$.
 				\item $I_1$ also shifts the child $U_2$, by the same amount.
-				\item Take $\hat U_1 = U_2$, $\hat U_2 = U_2 - U_1$: same $X$ ($f$ absorbs the linear map), but the shift from $I_1$ \textbf{cancels} in $\hat U_2$.
-				\item Now $I_1$ moves only $\hat U_1$, while $I_2$ moves both: the data looks like $\hat U_2 \to \hat U_1$, a \textbf{reversed} graph.
+				\item Take $Z_1 = U_2$, $Z_2 = U_2 - U_1$: same $X$ ($f$ absorbs the linear map), but the shift from $I_1$ \textbf{cancels} in $Z_2$.
+				\item Now $I_1$ moves only $Z_1$, while $I_2$ moves both: the data looks like $Z_2 \to Z_1$, a \textbf{reversed} graph.
 			\end{itemize}
 		\end{column}
 		\begin{column}{0.32\textwidth}
@@ -1300,7 +1300,7 @@
 				\node[lat] (a) {$U_1$}; \node[lat,below=5mm of a] (b) {$U_2$};
 				\draw[arr] (a) -- (b);
 				\node[lbl,left=1mm of a,text=ETHRed] {$I_1$}; \node[lbl,left=1mm of b,text=ETHRed] {$I_2$};
-				\node[lat,right=16mm of a] (c) {$\hat U_1$}; \node[lat,below=5mm of c] (d) {$\hat U_2$};
+				\node[lat,right=16mm of a] (c) {$Z_1$}; \node[lat,below=5mm of c] (d) {$Z_2$};
 				\draw[arr,ETHRed] (d) -- (c);
 				\node[lbl,right=1mm of c,text=ETHRed] {$I_1$}; \node[lbl,right=1mm of d,text=ETHRed] {$I_2$};
 				\node[lbl,below=1mm of b] {truth}; \node[lbl,below=1mm of d] {same data};
@@ -1336,9 +1336,9 @@
 				\node[lat] (a2) at (0,0) {$U_2$};
 				\node[lat] (a3) at (12mm,0) {$U_3$};
 				\draw[arr] (a1) -- (a2); \draw[arr] (a2) -- (a3); \draw[arr] (a1) -- (a3);
-				\node[lat] (b1) at (32mm,9mm) {$\hat U_1$};
-				\node[lat] (b2) at (26mm,0) {$\hat U_2$};
-				\node[lat] (b3) at (38mm,0) {$\hat U_3$};
+				\node[lat] (b1) at (32mm,9mm) {$Z_1$};
+				\node[lat] (b2) at (26mm,0) {$Z_2$};
+				\node[lat] (b3) at (38mm,0) {$Z_3$};
 				\draw[arr] (b1) -- (b2); \draw[arr] (b2) -- (b3);
 				\node[lbl] at ($(a2)!0.5!(a3)+(0,-6mm)$) {truth}; \node[lbl] at ($(b2)!0.5!(b3)+(0,-6mm)$) {same data};
 			\end{tikzpicture}
@@ -1404,7 +1404,7 @@
 		\node[blu] (enc) at (29,0) {Encoder $q_\phi$};
 		\node[wht,ylw] (z) at (58,0) {Exogenous $\hat\varepsilon$};
 		\node[blu] (dO) at (91,0) {DSCM\\$(A_\theta, s_{\theta,\varnothing})$};
-		\node[wht] (uO) at (121,0) {Observ.\\causal $\hat U^{\varnothing}$};
+		\node[wht] (uO) at (121,0) {Observ.\\causal $Z^{\varnothing}$};
 		\node[blu] (mO) at (151,0) {Mixing $f_\theta$};
 		\node[wht] (xr) at (185,0) {Observ.\\reconstruction $\hat X^{\varnothing}$};
 		\node[bx,fill=lreg!35] (kl) at (58,15) {KL\\regularization};
@@ -1423,7 +1423,7 @@
 			\node[blu] (ienc) at (29,-23) {Interv.\\encoder $T_\phi$};
 			\node[wht,ylw] (ih) at (58,-23) {Interv.\ $\hat I$};
 			\node[blu] (dI) at (91,-23) {DSCM\\$(A_\theta, s_{\theta,I})$};
-			\node[wht] (uI) at (121,-23) {Counterfactual\\causal $\hat U^{I}$};
+			\node[wht] (uI) at (121,-23) {Counterfactual\\causal $Z^{I}$};
 			\node[blu] (mI) at (151,-23) {Mixing $f_\theta$};
 			\node[wht,ylw] (xv) at (185,-23) {Virtual\\counterfactual $\hat X^{I}$};
 			\node[gry] (xi) at (0,-43) {Interv.\\sample $X^{I}$};
@@ -1531,7 +1531,7 @@
 			\draw[arr] (c1) -- (c2); \draw[arr] (c2) -- (c3);
 			\node[intv] at (c1) {$U_1$}; \node[intv] at (c3) {$U_3$};
 			\node[lbl,above=2mm of c2] {\textbf{combined} $I_A + I_B$};
-			\node[draw,fill=ETHGray!15,font=\footnotesize] (cx) at (12mm,-10mm) {$X = \hat f(\hat U)$};
+			\node[draw,fill=ETHGray!15,font=\footnotesize] (cx) at (12mm,-10mm) {$X = \hat f(Z)$};
 			\draw[arr] ($(c2)+(0,-4mm)$) -- (cx);
 			\node[lbl,right=1mm of cx,text=ETHRed] {never measured};
 		\end{scope}
