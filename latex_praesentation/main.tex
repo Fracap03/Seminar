@@ -229,44 +229,6 @@
 	\end{itemize}
 \end{frame}
 
-\begin{frame}{From independent components to causal variables}
-	\begin{columns}[onlytextwidth,t]
-		\begin{column}{0.47\textwidth}
-			\centering
-			\textbf{Nonlinear ICA}\\[2mm]
-			\begin{tikzpicture}
-				\node[lat] (a) {$S_1$}; \node[lat,right=5mm of a] (b) {$S_2$}; \node[lat,right=5mm of b] (c) {$S_3$};
-				\node[draw,dashed,rounded corners,fit=(a)(c),inner sep=1.5mm] (box) {};
-				\node[trapezium,draw,fill=ETHBlue!15,shape border rotate=270,minimum height=6mm,minimum width=11mm,right=5mm of box] (f) {\scriptsize$f$};
-				\node[draw,fill=ETHGray!15,minimum width=8mm,minimum height=7mm,right=5mm of f,font=\scriptsize] (x) {$X$};
-				\draw[arr] (box) -- (f); \draw[arr] (f) -- (x);
-			\end{tikzpicture}
-			\[
-				X = f(S), \qquad p(s) = \prod_i p(s_i)
-			\]
-			Independent sources: \alert{no edges}.\\
-			Goal: recover the sources.
-		\end{column}
-		\begin{column}{0.47\textwidth}
-			\centering
-			\textbf{Causal representation learning}\\[2mm]
-			\begin{tikzpicture}
-				\node[lat] (a) {$U_1$}; \node[lat,right=5mm of a] (b) {$U_2$}; \node[lat,right=5mm of b] (c) {$U_3$};
-				\draw[arr] (a) -- (b); \draw[arr] (b) -- (c);
-				\node[draw,dashed,rounded corners,fit=(a)(c),inner sep=1.5mm] (box) {};
-				\node[trapezium,draw,fill=ETHBlue!15,shape border rotate=270,minimum height=6mm,minimum width=11mm,right=5mm of box] (f) {\scriptsize$f$};
-				\node[draw,fill=ETHGray!15,minimum width=8mm,minimum height=7mm,right=5mm of f,font=\scriptsize] (x) {$X$};
-				\draw[arr] (box) -- (f); \draw[arr] (f) -- (x);
-			\end{tikzpicture}
-			\[
-				X = f(U), \qquad p(u) = \prod_i p\big(u_i \mid u_{\pa(i)}\big)
-			\]
-			Dependent latents: a DAG $G$.\\
-			Goal: recover the latents \emph{and} $G$.
-		\end{column}
-	\end{columns}
-\end{frame}
-
 \begin{frame}{Observing is not enough}
 	\vspace*{-3mm}
 	\begin{center}
@@ -326,31 +288,38 @@
 	\end{itemize}
 \end{frame}
 
-\begin{frame}{Problem setup}
-	\[
-		X = f(U), \qquad p(u) = \prod_{i=1}^{p} p_i\big(u_i \mid u_{\pa(i)}\big)
-	\]
-	\begin{columns}[onlytextwidth,c]
-		\begin{column}{0.56\textwidth}
-			\begin{itemize}
-				\item $X = (X_1,\dots,X_n)$: observed variables.
-				\item $U = (U_1,\dots,U_p)$: latent causal variables.
-				\item $G$: DAG on $\{1,\dots,p\}$.
-				\item $f\colon \mathbb{R}^p \to \mathbb{R}^n$: deterministic mixing function.
-			\end{itemize}
-		\end{column}
-		\begin{column}{0.42\textwidth}
-			\centering
-			\uncover<3->{\includegraphics[width=0.9\textwidth]{figures/zh_fig1}}
-		\end{column}
-	\end{columns}
+\begin{frame}{What does an intervention do?}
+	An intervention $I$ with target $i$ changes one conditional density, $p_i(u_i \mid u_{\pa(i)})$, while all the others stay the same.
 	\medskip
-	\onslide<2->
-	\begin{block}{Unknown}
-		The latent variables $U$, their number $p$, the graph $G$, the mixing $f$, and which latent each intervention targets.
-	\end{block}
-	\onslide<3->
-	\src{Figure: Zhang et al., 2023, Fig.\ 1.}
+	\begin{center}
+	\begin{tikzpicture}
+		\begin{scope}
+			\node[lat] (a) {$U_1$}; \node[lat,right=12mm of a] (b) {$U_2$};
+			\draw[arr] (a) -- (b);
+			\node[lbl,above=5mm of $(a)!0.5!(b)$] {\textbf{Observational}};
+			\node[lbl,below=5mm of $(a)!0.5!(b)$] {$p_2(u_2 \mid u_1)$};
+		\end{scope}
+		\begin{scope}[xshift=45mm,visible on=<2->]
+			\node[lat] (a) {$U_1$}; \node[intv,right=12mm of a] (b) {$U_2$};
+			\node[lbl,above=5mm of $(a)!0.5!(b)$] {\textbf{Hard} (perfect)};
+			\node[lbl,below=5mm of $(a)!0.5!(b)$] {\red{$p_2^I(u_2)$}};
+		\end{scope}
+		\begin{scope}[xshift=90mm,visible on=<3->]
+			\node[lat] (a) {$U_1$}; \node[intv,right=12mm of a] (b) {$U_2$};
+			\draw[gone] (a) -- (b);
+			\node[lbl,above=5mm of $(a)!0.5!(b)$] {\textbf{Soft} (imperfect)};
+			\node[lbl,below=5mm of $(a)!0.5!(b)$] {\red{$p_2^I(u_2 \mid u_1)$}};
+		\end{scope}
+	\end{tikzpicture}
+	\end{center}
+	\begin{itemize}
+		\item<2-> \textbf{Hard}: the target no longer depends on its parents.
+		\item<3-> \textbf{Soft}: changes the mechanism of the dependency (hard is a special case).
+		\begin{itemize}
+			\item Example, a shift by $a_i$: \quad $p_i^I(u + a_i \mid u_{\pa(i)}) = p_i(u \mid u_{\pa(i)})$.
+		\end{itemize}
+		\item<4-> Each intervention targets a single latent variable: \emph{atomic} interventions.
+	\end{itemize}
 \end{frame}
 
 \begin{frame}{Can we learn the latent model from the data?}
@@ -392,41 +361,72 @@
 	\end{center}
 \end{frame}
 
-\begin{frame}{What does an intervention do?}
-	An intervention $I$ with target $i$ changes one conditional density, $p_i(u_i \mid u_{\pa(i)})$, while all the others stay the same.
+\begin{frame}{Problem setup}
+	\[
+		X = f(U), \qquad p(u) = \prod_{i=1}^{p} p_i\big(u_i \mid u_{\pa(i)}\big)
+	\]
+	\begin{columns}[onlytextwidth,c]
+		\begin{column}{0.56\textwidth}
+			\begin{itemize}
+				\item $X = (X_1,\dots,X_n)$: observed variables.
+				\item $U = (U_1,\dots,U_p)$: latent causal variables.
+				\item $G$: DAG on $\{1,\dots,p\}$.
+				\item $f\colon \mathbb{R}^p \to \mathbb{R}^n$: deterministic mixing function.
+			\end{itemize}
+		\end{column}
+		\begin{column}{0.42\textwidth}
+			\centering
+			\uncover<3->{\includegraphics[width=0.9\textwidth]{figures/zh_fig1}}
+		\end{column}
+	\end{columns}
 	\medskip
-	\begin{center}
-	\begin{tikzpicture}
-		\begin{scope}
-			\node[lat] (a) {$U_1$}; \node[lat,right=12mm of a] (b) {$U_2$};
-			\draw[arr] (a) -- (b);
-			\node[lbl,above=5mm of $(a)!0.5!(b)$] {\textbf{Observational}};
-			\node[lbl,below=5mm of $(a)!0.5!(b)$] {$p_2(u_2 \mid u_1)$};
-		\end{scope}
-		\begin{scope}[xshift=45mm,visible on=<2->]
-			\node[lat] (a) {$U_1$}; \node[intv,right=12mm of a] (b) {$U_2$};
-			\node[lbl,above=5mm of $(a)!0.5!(b)$] {\textbf{Hard} (perfect)};
-			\node[lbl,below=5mm of $(a)!0.5!(b)$] {\red{$p_2^I(u_2)$}};
-		\end{scope}
-		\begin{scope}[xshift=90mm,visible on=<3->]
-			\node[lat] (a) {$U_1$}; \node[intv,right=12mm of a] (b) {$U_2$};
-			\draw[gone] (a) -- (b);
-			\node[lbl,above=5mm of $(a)!0.5!(b)$] {\textbf{Soft} (imperfect)};
-			\node[lbl,below=5mm of $(a)!0.5!(b)$] {\red{$p_2^I(u_2 \mid u_1)$}};
-		\end{scope}
-	\end{tikzpicture}
-	\end{center}
-	\begin{itemize}
-		\item<2-> \textbf{Hard}: the target no longer depends on its parents.
-		\item<3-> \textbf{Soft}: changes the mechanism of the dependency (hard is a special case).
-		\begin{itemize}
-			\item Example, a shift by $a_i$: \quad $p_i^I(u + a_i \mid u_{\pa(i)}) = p_i(u \mid u_{\pa(i)})$.
-		\end{itemize}
-		\item<4-> Each intervention targets a single latent variable: \emph{atomic} interventions.
-	\end{itemize}
+	\onslide<2->
+	\begin{block}{Unknown}
+		The latent variables $U$, their number $p$, the graph $G$, the mixing $f$, and which latent each intervention targets.
+	\end{block}
+	\onslide<3->
+	\src{Figure: Zhang et al., 2023, Fig.\ 1.}
 \end{frame}
 
-\begin{frame}{The question of this talk}
+\begin{frame}{From independent components to causal variables}
+	\begin{columns}[onlytextwidth,t]
+		\begin{column}{0.47\textwidth}
+			\centering
+			\textbf{Nonlinear ICA}\\[2mm]
+			\begin{tikzpicture}
+				\node[lat] (a) {$S_1$}; \node[lat,right=5mm of a] (b) {$S_2$}; \node[lat,right=5mm of b] (c) {$S_3$};
+				\node[draw,dashed,rounded corners,fit=(a)(c),inner sep=1.5mm] (box) {};
+				\node[trapezium,draw,fill=ETHBlue!15,shape border rotate=270,minimum height=6mm,minimum width=11mm,right=5mm of box] (f) {\scriptsize$f$};
+				\node[draw,fill=ETHGray!15,minimum width=8mm,minimum height=7mm,right=5mm of f,font=\scriptsize] (x) {$X$};
+				\draw[arr] (box) -- (f); \draw[arr] (f) -- (x);
+			\end{tikzpicture}
+			\[
+				X = f(S), \qquad p(s) = \prod_i p(s_i)
+			\]
+			Independent sources: \alert{no edges}.\\
+			Goal: recover the sources.
+		\end{column}
+		\begin{column}{0.47\textwidth}
+			\centering
+			\textbf{Causal representation learning}\\[2mm]
+			\begin{tikzpicture}
+				\node[lat] (a) {$U_1$}; \node[lat,right=5mm of a] (b) {$U_2$}; \node[lat,right=5mm of b] (c) {$U_3$};
+				\draw[arr] (a) -- (b); \draw[arr] (b) -- (c);
+				\node[draw,dashed,rounded corners,fit=(a)(c),inner sep=1.5mm] (box) {};
+				\node[trapezium,draw,fill=ETHBlue!15,shape border rotate=270,minimum height=6mm,minimum width=11mm,right=5mm of box] (f) {\scriptsize$f$};
+				\node[draw,fill=ETHGray!15,minimum width=8mm,minimum height=7mm,right=5mm of f,font=\scriptsize] (x) {$X$};
+				\draw[arr] (box) -- (f); \draw[arr] (f) -- (x);
+			\end{tikzpicture}
+			\[
+				X = f(U), \qquad p(u) = \prod_i p\big(u_i \mid u_{\pa(i)}\big)
+			\]
+			Dependent latents: a DAG $G$.\\
+			Goal: recover the latents \emph{and} $G$.
+		\end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}{The two papers of this talk}
 	\textbf{Nonparametric Causal Identifiability}\\
 	von K\"ugelgen et al., \emph{Nonparametric Identifiability of Causal Representations from Unknown Interventions}, 2023
 	\begin{itemize}
@@ -441,11 +441,6 @@
 		\item Polynomial mixing function.
 		\item Extends the theory to \emph{soft} interventions, and proposes a method to learn the model.
 	\end{itemize}
-	\vfill
-	\onslide<3->
-	\begin{block}{Question}
-		Real perturbations are soft. Can they still reveal the latent causal model?
-	\end{block}
 \end{frame}
 
 %======================================================================
@@ -1195,21 +1190,28 @@
 \section{Causal Disentanglement from Soft Interventions: identifiability}
 %======================================================================
 
-% TODO (Joan): adapt this slide to the main-paper section
 \begin{frame}{Why soft interventions?}
-	\begin{itemize}
-		\item They use the \textbf{Perturb-seq} study of Norman et al.\ (2019): in each cell, CRISPR activates one or two chosen genes, then single-cell sequencing measures the expression of all its genes.
-		\item Sequencing destroys the cell, so the data are \textbf{unpaired}.
-		\item In gene-expression applications, it is not realistic to assume we can perform \emph{hard} interventions.
-		\item A CRISPR activation does not fix a gene to a value. It changes how the gene responds to its regulators, but cannot break its dependence on them: a \textbf{soft} intervention.
-	\end{itemize}
+	\begin{columns}[onlytextwidth,c]
+		\begin{column}{0.54\textwidth}
+			\begin{itemize}
+				\item<1-> \textbf{Perturb-seq} (Norman et al., 2019): CRISPR activates one or two genes per cell, then sequencing measures all of its genes.
+				\item<2-> Sequencing destroys the cell: the data are \textbf{unpaired}.
+				\item<3-> CRISPR activation changes how a gene responds to its regulators: a \textbf{soft} intervention.
+			\end{itemize}
+		\end{column}
+		\begin{column}{0.43\textwidth}
+			\centering
+			\includegraphics[width=\textwidth]{figures/zh_fig1}
+		\end{column}
+	\end{columns}
 	\bigskip
-	\begin{block}{Objective}
-		Understand the causal relations between genes, through the gene programs that regulate them, and predict the effect of perturbation \emph{combinations} that were never measured.
-	\end{block}
+	\onslide<4->
+	\textbf{Goal}: learn the gene programs and how they regulate each other, and predict perturbation \emph{combinations} never measured.
+	\onslide<1->
+	\src{Figure: Zhang et al., 2023, Fig.\ 1.}
 \end{frame}
 
-\begin{frame}{What can we recover from soft interventions?}
+\begin{frame}{What soft interventions cannot recover}
 	\begin{columns}
 		\begin{column}{0.85\textwidth}
 			\begin{block}{Not recovered}
@@ -1435,8 +1437,6 @@
 		\item<2-> $\Ldis = -\sum_k \mathrm{MMD}\big(\tilde X^{I_k}, \D^{I_k}\big)$: reproduce every \textbf{interventional} dataset. No pairs needed.
 		\item<3-> $\Lspa = -\lVert A_\theta \rVert_1$: prefer the \textbf{sparsest} graph.
 	\end{itemize}
-	\vfill
-	{\footnotesize\textcolor{ETHGray}{Notation: intervention $I_k$ produces environment $e_k$, so $\D^{I_k} = \D^{e_k}$; the superscript $\varnothing$ marks the observational environment $e_0$.}\par}
 \end{frame}
 
 %======================================================================
@@ -1533,9 +1533,6 @@
 	\end{tikzpicture}
 	\end{center}
 	\vspace{-2mm}
-	\begin{itemize}
-		\item<4-> Some pairs land on a \textbf{different subpopulation}: the two genes may act \textbf{non-additively}.
-	\end{itemize}
 \end{frame}
 
 
@@ -1552,7 +1549,7 @@
 				\node[gn] (tbx) at (40,40) {TBX2};
 				\node[gn] (dus) at (40,28) {DUSP9};
 				\node[gn] (col) at (12,16) {COL2A1};
-				\node[gn,alt=<3->{draw=ETHRed,text=ETHRed}{}] (map) at (66,16) {MAPK1\\/ ETS2};
+				\node[gn,alt=<2->{draw=ETHRed,text=ETHRed}{}] (map) at (66,16) {MAPK1\\/ ETS2};
 				\node[gn] (set) at (12,0) {SET};
 				\node[gn] (klf) at (44,0) {KLF1};
 				% TBX2
@@ -1581,7 +1578,6 @@
 				\item<1-> $p$ is reduced from 105 until every latent is targeted by some intervention: $p = 7$ \textbf{gene programs}.
 				\item<1-> Each node is a program, shown with example genes. Over several runs, the sparsest DAG is kept.
 				\item<2-> \red{DUSP9 $\to$ MAPK1} and \red{DUSP9 $\to$ ETS2} agree with Norman et al.\ (2019).
-				\item<3-> MAPK1 and ETS2 share a node: their cells form heavily overlapping clusters.
 			\end{itemize}
 		\end{column}
 	\end{columns}
